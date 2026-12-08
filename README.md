@@ -1,10 +1,14 @@
 # Scientific Paper Summarization
 
+[![CI](https://github.com/OG1221/scientific-paper-summarization/actions/workflows/ci.yml/badge.svg)](https://github.com/OG1221/scientific-paper-summarization/actions/workflows/ci.yml)
+
 **Суммаризация англоязычных научных статей.** Проект вырос из курсовой по NLP в Финансовом университете. На 100 статьях PubMed дообучение повысило ROUGE‑1 BERT2BERT с **0,2036 до 0,2916**. Базовый метод Lead‑3 получил 0,2821.
 
 **[Открыть демо](https://og1221.github.io/scientific-paper-summarization/)** · [Запустить сравнение в Google Colab](https://colab.research.google.com/github/OG1221/scientific-paper-summarization/blob/main/notebooks/pubmed_benchmark.ipynb) · [Код оценки](benchmark.py) · [Ноутбук курсовой](notebooks/coursework.ipynb)
 
 ## Результаты общего теста
+
+[Метрики CSV](evaluation/pubmed_metrics.csv) · [Протокол и параметры прогона](evaluation/README.md)
 
 Первые 100 записей официального сплита `document/test` набора [ccdv/pubmed-summarization](https://huggingface.co/datasets/ccdv/pubmed-summarization). Lead‑3 берёт первые три фразы, выделенные по знакам конца предложения. Для BART и BERT2BERT задан общий лимит в 512 входных токенов, 96 новых токенов и поиск по четырём лучам. Публичные модели загружаются из зафиксированных ревизий. Дообученная BERT2BERT взята из чекпойнта с минимальной ошибкой на валидационной выборке.
 
