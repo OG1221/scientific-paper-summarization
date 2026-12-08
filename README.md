@@ -2,7 +2,7 @@
 
 **Суммаризация англоязычных научных статей.** Проект вырос из курсовой по NLP в Финансовом университете. На 100 статьях PubMed дообучение повысило ROUGE‑1 BERT2BERT с **0,2036 до 0,2916**. Базовый метод Lead‑3 получил 0,2821.
 
-**[Запустить сравнение в Google Colab](https://colab.research.google.com/github/OG1221/scientific-paper-summarization/blob/main/notebooks/pubmed_benchmark.ipynb)** · [Код оценки](benchmark.py) · [Ноутбук курсовой](notebooks/coursework.ipynb)
+**[Открыть демо](https://og1221.github.io/scientific-paper-summarization/)** · [Запустить сравнение в Google Colab](https://colab.research.google.com/github/OG1221/scientific-paper-summarization/blob/main/notebooks/pubmed_benchmark.ipynb) · [Код оценки](benchmark.py) · [Ноутбук курсовой](notebooks/coursework.ipynb)
 
 ## Результаты общего теста
 
@@ -26,7 +26,7 @@
 
 По ROUGE‑1 дообученная BERT2BERT превзошла исходную версию на 92 из 100 статей, а Lead‑3 – на 55 из 100.
 
-[Код интерактивного разбора](docs/index.html). Страница показывает пересказ сохранённых ответов и оценки по отдельным статьям. Её можно открыть локально после скачивания репозитория.
+Демо показывает пересказ сохранённых ответов и оценки по отдельным статьям. [Исходный HTML](docs/index.html) можно открыть локально после скачивания репозитория.
 
 ## Как повторить
 
