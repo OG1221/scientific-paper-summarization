@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Суммаризация научных статей</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #17233c; background: #edf2f8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 62rem; margin: auto; padding: 3rem 1rem; }
+    a { color: #2457bd; }
+    h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.08; letter-spacing: -.04em; margin: .75rem 0; }
+    h2 { font-size: 1.4rem; margin-top: 1.5rem; }
+    p { line-height: 1.55; }
+    section, article { background: white; border: 1px solid #d5dfea; border-radius: 1rem; padding: clamp(1rem, 3vw, 1.6rem); }
+    section { margin: 1.5rem 0; }
+    label { display: block; font-weight: 650; margin-bottom: .45rem; }
+    select { font: inherit; max-width: 100%; padding: .6rem; color: inherit; border: 1px solid #8da1bf; border-radius: .45rem; background: white; }
+    .models { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .75rem; }
+    .models h3 { margin: 0; font-size: 1rem; }
+    .models p { margin: .55rem 0 0; }
+    .models .score { color: #3e5376; font-variant-numeric: tabular-nums; }
+    .fine { border-color: #9dbcf4; background: #f7faff; }
+    #analysis { border-left: 3px solid #2457bd; padding-left: .8rem; }
+  </style>
+</head>
+<body>
+<main>
+  <a href="https://github.com/OG1221/scientific-paper-summarization">Код и результаты на GitHub</a>
+  <h1>Суммаризация научных статей</h1>
+  <p>Два примера из тестового набора PubMed. Для каждого показаны содержание эталонного реферата, краткий пересказ сохранённых ответов и ROUGE‑1.</p>
+  <section aria-label="Выбор статьи и эталонный реферат">
+    <label for="paper">Тестовая статья</label>
+    <select id="paper">
+      <option value="0">Клинический случай · пример 17</option>
+      <option value="1">Геном бобового растения · пример 90</option>
+    </select>
+    <h2>Что было в эталонном реферате</h2>
+    <p id="reference"></p>
+    <a id="source">Открыть источник в PubMed</a>
+    <p id="analysis" aria-live="polite"></p>
+  </section>
+  <h2>Ответы моделей</h2>
+  <div id="models" class="models"></div>
+  <noscript>Для переключения примеров включите JavaScript. Средние метрики и разбор примеров доступны в README.</noscript>
+</main>
+<script>
+  "use strict";
+  const methods = ["Lead‑3", "BART", "Исходная BERT2BERT", "BERT2BERT после дообучения"];
+  const papers = [
+    {
+      ref: "Авторы описали случай гранулёмы лица с поражениями и за его пределами и сообщили об ответе на местное лечение.",
+      url: "https://pubmed.ncbi.nlm.nih.gov/23060713/",
+      analysis: "После дообучения модель включила сам клинический случай и упомянула ответ на лечение. Исходная BERT2BERT ограничилась общим описанием заболевания. Итоговый ответ обрывается.",
+      outputs: [
+        [0.3248, "Описывает заболевание, внешний вид поражений и склонность к рецидиву."],
+        [0.3248, "Пересказывает общее описание заболевания и упоминает рецидив после прекращения лечения."],
+        [0.1957, "Называет заболевание и говорит о склонности к рецидиву."],
+        [0.5909, "Описывает поражения лица и других участков, упоминает пациента и ответ на местное лечение."]
+      ]
+    },
+    {
+      ref: "Авторы собрали черновой геном Medicago truncatula, охватив около 94% генов. Они связали древнее удвоение генома с эволюцией способности растения к симбиотической фиксации азота.",
+      url: "https://pubmed.ncbi.nlm.nih.gov/22089132/",
+      analysis: "Все четыре метода пересказали сборку генома и пропустили вывод о его древнем удвоении. В начале входного текста описана методика, а трансформеры видят максимум 512 токенов.",
+      outputs: [
+        [0.1155, "Пересказывает подготовку библиотек ДНК, чтение последовательностей и сборку."],
+        [0.1338, "Перечисляет способы секвенирования, объёмы данных и исследованные ткани."],
+        [0.1099, "Описывает библиотеки ДНК, выравнивание и оптическое картирование."],
+        [0.1268, "Пересказывает использованные библиотеки, оптическое картирование и объём данных секвенирования."]
+      ]
+    }
+  ];
+  const formatScore = new Intl.NumberFormat("ru-RU", {
+    minimumFractionDigits: 4, maximumFractionDigits: 4
+  });
+  const picker = document.getElementById("paper");
+  const reference = document.getElementById("reference");
+  const source = document.getElementById("source");
+  const analysis = document.getElementById("analysis");
+  const models = document.getElementById("models");
+
+  function render() {
+    const paper = papers[Number(picker.value)];
+    reference.textContent = paper.ref;
+    source.href = paper.url;
+    analysis.textContent = paper.analysis;
+    models.replaceChildren(...paper.outputs.map(([score, description], index) => {
+      const card = document.createElement("article");
+      const title = document.createElement("h3");
+      const metric = document.createElement("p");
+      const body = document.createElement("p");
+      if (index === methods.length - 1) card.className = "fine";
+      title.textContent = methods[index];
+      metric.className = "score";
+      metric.textContent = "ROUGE‑1 " + formatScore.format(score);
+      body.textContent = description;
+      card.append(title, metric, body);
+      return card;
+    }));
+  }
+
+  picker.addEventListener("change", render);
+  render();
+</script>
+</body>
+</html>
